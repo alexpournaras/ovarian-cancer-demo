@@ -1,10 +1,8 @@
-const $ = s => document.querySelector(s);
 const NAMES = {clinical: 'Clinical', mutation: 'Mutations', cna: 'Copy number', rna: 'RNA', protein: 'Protein'};
 const FEAT = {age: 'Age', grade3: 'Grade 3 tumour', log_burden: 'Number of mutations', altered_fraction: 'Share of genome altered', aneuploidy: 'Chromosome-arm changes'};
 let D, on, order, sel, pinned;
 
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const f3 = x => x.toFixed(3), sgn = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2);
+const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2);
 const fused = p => {
   let s = 0, n = 0;
   D.layers.forEach((k, i) => { if (on.has(k) && p.r[i] !== null) { s += p.r[i]; n++; } });
@@ -12,9 +10,6 @@ const fused = p => {
 };
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t))})`;
-
-function tip(e, html) { const t = $('#tip'); if (!html) { t.hidden = true; return; } t.innerHTML = html; t.hidden = false;
-  t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = e.clientY + 16 + 'px'; }
 
 function strip() {
   const c = $('#cv'), W = Math.max(c.clientWidth, 569), H = 74 + 4 + 42 * 5 + 22, r = devicePixelRatio || 1;
@@ -79,7 +74,7 @@ function km() {
     o += `<circle cx="${W - 180}" cy="${T + 12 + gi * 20}" r="5" fill="var(${c})"/><text x="${W - 168}" y="${T + 17 + gi * 20}">${n}</text>`;
     return k; });
   o += `<line id="cross" y1="${T}" y2="${H - B}" stroke="var(--soft)" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
-  $('#km').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Survival curves for the lower and higher risk halves">${o}</svg>`;
+  draw($('#km'), `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Survival curves for the lower and higher risk halves">${o}</svg>`);
   const hit = $('#hit'), cr = $('#cross');
   hit.onpointermove = e => { const b = hit.getBoundingClientRect(), t = (e.clientX - b.left) / b.width * 120;
     cr.setAttribute('x1', X(t)); cr.setAttribute('x2', X(t)); cr.setAttribute('visibility', 'visible');
@@ -87,18 +82,6 @@ function km() {
   hit.onpointerleave = () => { tip(); cr.setAttribute('visibility', 'hidden'); };
   const m = C.map(median), yr = x => x ? (x / 12).toFixed(1) + ' years' : 'not reached';
   $('#kmText').textContent = `Splitting at the median risk, half of the lower-risk group had died by ${yr(m[0])}, against ${yr(m[1])} in the higher-risk group.`;
-}
-
-function dots(el, rows, {lo, hi, ref, ticks, fmt}) {
-  const N = el.clientWidth < 560, W = Math.max(320, el.clientWidth), L = N ? 8 : 300, R = 64, rh = N ? 54 : 36, H = rows.length * rh + 34;
-  const X = v => L + (v - lo) / (hi - lo) * (W - L - R); let o = '';
-  for (const t of ticks) o += `<line class="g" x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H - 28}" ${t === ref ? 'style="stroke:var(--soft)"' : ''}/><text class="s" x="${X(t)}" y="${H - 8}" text-anchor="middle">${fmt(t)}</text>`;
-  rows.forEach((r, i) => { const y = i * rh + (N ? 36 : 20), c = r.muted ? '--soft' : '--teal';
-    o += `<g data-i="${i}"><rect x="0" y="${i * rh}" width="${W}" height="${rh}" fill="transparent"/><text x="${N ? 0 : 0}" y="${N ? y - 17 : y + 5}" ${r.muted ? '' : 'font-weight="650"'}>${r.name}</text>
-    <line x1="${X(Math.max(lo, r.ci[0]))}" x2="${X(Math.min(hi, r.ci[1]))}" y1="${y}" y2="${y}" stroke="var(${c})" stroke-width="2.5"/><circle cx="${X(r.v)}" cy="${y}" r="6" fill="var(${c})" stroke="var(--bg)" stroke-width="2"/>
-    <text x="${W}" y="${y + 5}" text-anchor="end">${r.label}</text></g>`; });
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${rows.map(r => `${r.name}: ${r.label}`).join('; ')}">${o}</svg>`;
-  el.querySelectorAll('g').forEach(g => { const r = rows[g.dataset.i]; g.onpointermove = e => tip(e, `${r.name}<br>${r.label} (95% interval ${fmt(r.ci[0], 3)} to ${fmt(r.ci[1], 3)})<br>${r.n} patients`); g.onpointerleave = () => tip(); });
 }
 
 function scores() {
