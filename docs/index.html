@@ -21,13 +21,13 @@
       <div class="field"><label for="age">Age <output id="oAge"></output></label><input id="age" type="range" min="15" max="85"></div>
       <div class="field"><label class="check"><input id="meno" type="checkbox"> After menopause</label></div>
       <div class="field"><label for="ca">CA125 <output id="oCa"></output></label><input id="ca" type="range" min="1.2" max="8.6" step=".01"><small>Laboratory reference: up to 35 U/ml</small></div>
-      <div class="field"><label for="he">HE4 <output id="oHe"></output></label><input id="he" type="range" min="2.7" max="8.2" step=".01"><small>Laboratory reference: up to 140 pmol/L</small></div>
-      <p class="cap warn">Not for your own results. The score is not a chance of cancer, and half of these patients had cancer, far more than in everyday care.</p>
+      <div class="field"><label for="he">HE4 <output id="oHe"></output></label><input id="he" type="range" min="2.7" max="8.2" step=".01"><small id="heRef"></small></div>
+      <p class="cap warn">Not for your own results. The score is not a chance of cancer, and 45% of these patients had cancer, far more than in everyday care.</p>
     </form>
     <div>
-      <div class="verdict" aria-live="polite"><div><span>Model score</span><b id="vM"></b><span id="vMt"></span></div><div><span>ROMA, the index used in clinics</span><b id="vR"></b><span id="vRt"></span></div></div>
+      <div class="verdict" aria-live="polite"><div><span>Model score</span><b id="vM"></b><span id="vMt"></span></div><div><span>ROMA, an index used in some clinics</span><b id="vR"></b><span id="vRt"></span></div></div>
       <div id="swarm" class="plot"></div>
-      <p class="cap">Each dot is one patient, scored by a model that had not seen them, in columns <span id="binw">4</span> points wide. Select a dot to load that patient into the controls.</p>
+      <p class="cap">Each dot is one patient, scored by a model that had not seen them, in columns <span id="binw">4</span> points wide. Select a dot to load that patient into the controls. The line uses the final model, trained on everyone, so it can land up to 4 points away from the dot.</p>
     </div>
   </section>
 

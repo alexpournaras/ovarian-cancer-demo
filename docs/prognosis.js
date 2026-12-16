@@ -36,17 +36,17 @@ function patient() {
   const cn = Object.entries(p.cn).map(([g, v]) => `${g} ${v > 0 ? 'amplified' : 'deleted'}`);
   const M = 1.2;
   $('#patient').innerHTML = `<h2>Patient ${p.id}</h2>
-    <p class="sub">Ranked ${i + 1} of ${order.length} by predicted risk. ${p.e ? `Died ${y} years after diagnosis.` : `Alive at last contact, ${y} years after diagnosis.`}</p>
+    <p class="sub">Risk rank ${order.length - i} of ${order.length}, where 1 is the highest predicted risk. ${p.e ? `Died ${y} years after diagnosis.` : `Alive at last contact, ${y} years after diagnosis.`}</p>
     <div class="bars">${D.layers.map((k, j) => { const v = p.r[j], o = on.has(k) ? '' : ' class="off"';
       const w = v === null ? 0 : Math.min(50, Math.abs(v) / M * 50);
       return `<span${o}>${NAMES[k]}</span><span class="b">${v === null ? '' : `<i style="width:${w}%;${v < 0 ? 'right' : 'left'}:50%;background:var(${v < 0 ? '--low' : '--high'});opacity:${on.has(k) ? 1 : .25}"></i>`}</span><span class="v${v === null || !on.has(k) ? ' off' : ''}">${v === null ? 'no data' : on.has(k) ? sgn(v) : 'off'}</span>`; }).join('')}</div>
     <dl><dt>Age</dt><dd>${p.age ?? 'Not recorded'}</dd><dt>Tumour grade</dt><dd>${p.grade ?? 'Not recorded'}</dd>
     <dt>Mutated genes</dt><dd>${p.r[1] === null ? 'Not measured' : p.mut.join(', ') || 'None of the 7 tracked'}</dd>
     <dt>Copy number</dt><dd>${p.r[2] === null ? 'Not measured' : cn.join(', ') || 'No strong change in the 8 tracked genes'}</dd>
-    <dt>Hospital</dt><dd>${p.site}</dd></dl>
+    <dt>Site</dt><dd>${p.site}</dd></dl>
     <p class="sub" style="margin-top:1rem">Bars are log-hazards. Positive values raise the predicted risk.</p>`;
   $('#pick').value = i;
-  $('#pick').setAttribute('aria-valuetext', `Patient ${p.id}, rank ${i + 1} of ${order.length}`);
+  $('#pick').setAttribute('aria-valuetext', `Patient ${p.id}, risk rank ${order.length - i} of ${order.length}, 1 is highest`);
 }
 
 function kaplan(ps) {
@@ -87,15 +87,16 @@ function km() {
 function scores() {
   const C = D.results.combos, key = D.layers.filter(k => on.has(k)).join('+'), now = C[key];
   const row = (name, s, muted) => ({name, v: s.c, ci: s.ci, n: s.n, label: f3(s.c), muted});
-  dots($('#ci'), [row('Your selection', now.all), row('Your selection, unseen hospitals', now.site), row('Your selection, complete records only', now.complete),
+  dots($('#ci'), [row('Your selection', now.all), row('Your selection, unseen sites', now.site), row('Your selection, complete records only', now.complete),
     ...D.layers.map(k => row(`${NAMES[k]} alone`, C[k].all, true))], {lo: .46, hi: .74, ref: .5, ticks: [.5, .55, .6, .65, .7], fmt: (x, d = 2) => x.toFixed(d)});
   $('#ciNote').textContent = `Your selection scores the ${now.all.n} patients who have at least one of the chosen layers. Rows cover different groups of patients, so small differences between them mean little. Only ${D.results.cohort.complete} patients have all five layers.`;
 }
 
 function gain() {
+  const sg = x => (x < 0 ? '\u2212' : '+') + f3(Math.abs(x));
   const g = D.results.gain_over_clinical, r = (name, s) => ({name, v: s.delta, ci: s.ci, n: s.n, label: '+' + f3(s.delta)});
-  $('#gainText').textContent = `In the same ${g.cv.n} patients, adding the four molecular layers to clinical data raised the C-index from ${f3(g.cv.clinical)} to ${f3(g.cv.all)} when patients from every hospital were mixed together. With each hospital held out in turn, it went from ${f3(g.site.clinical)} to ${f3(g.site.all)}, and the interval includes no gain at all. Some of the first improvement may reflect differences between hospitals.`;
-  dots($('#gain'), [r('Hospitals mixed', g.cv), r('Unseen hospitals', g.site)], {lo: -.03, hi: .08, ref: 0, ticks: [-.02, 0, .02, .04, .06], fmt: (x, d = 2) => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x).toFixed(d)});
+  $('#gainText').textContent = `In the same ${g.cv.n} patients, adding the four molecular layers to clinical data raised the C-index from ${f3(g.cv.clinical)} to ${f3(g.cv.all)} when patients from every site were mixed together. With each site held out in turn, it went from ${f3(g.site.clinical)} to ${f3(g.site.all)}. The 95% interval for that gain, ${sg(g.site.ci[0])} to ${sg(g.site.ci[1])}, includes zero, so there may be no real gain. Some of the first improvement may reflect differences between sites.`;
+  dots($('#gain'), [r('Sites mixed', g.cv), r('Unseen sites', g.site)], {lo: -.03, hi: .08, ref: 0, ticks: [-.02, 0, .02, .04, .06], fmt: (x, d = 2) => (x < 0 ? '−' : x > 0 ? '+' : '') + Math.abs(x).toFixed(d)});
 }
 
 function learned() {

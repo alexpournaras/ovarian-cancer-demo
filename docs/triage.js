@@ -36,6 +36,7 @@ function set(p) { cur = p; $('#age').value = p.age; $('#meno').checked = !!p.men
 function show() {
   const s = model(cur), r = roma(cur), num = x => x < 100 ? x.toFixed(1) : Math.round(x).toLocaleString('en');
   $('#oAge').textContent = cur.age; $('#oCa').textContent = num(cur.ca) + ' U/ml'; $('#oHe').textContent = num(cur.he) + ' pmol/L';
+  $('#heRef').textContent = `Common limit ${cur.meno ? 'after' : 'before'} menopause: ${cur.meno ? 140 : 70} pmol/L`;
   $('#vM').textContent = `${pct(s)} of 100`;
   const ben = T.patients.filter(p => !p[0]), hi = ben.filter(p => p[5] < s).length;
   $('#vMt').textContent = `Higher than ${pct(hi / ben.length)}% of the benign group`;
@@ -58,8 +59,8 @@ function charts() {
 fetch('triage.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
   T = d;
   const a = d.models.all_trees, s = d.models.small, ro = d.models.roma, g = d.small_vs_roma, sg = x => (x < 0 ? '\u2212' : '+') + Math.abs(x).toFixed(3);
-  $('#lede').textContent = `A model with four inputs separates the two well, about as well as the index already used in clinics. These are ${d.n} patients whose diagnosis is known. Change the values and see where a patient would land.`;
-  $('#batchText').textContent = `The dataset comes in two parts, here called group 1 and group 2. Take only the patients with benign tumours and ask a model which group each one is in. A fair test should fail, since the diagnosis is the same. Blood chemistry gets it right with an AUC of ${f3(d.batch.chemistry.auc)}. The neutrophil value is missing for ${d.neu_missing.n} patients, and ${d.neu_missing.benign} of them are benign, so even a blank cell gives away the answer.`;
+  $('#lede').textContent = `A model with four inputs separates the two well, about as well as ROMA, an index already used in some clinics. These are ${d.n} patients whose diagnosis is known. Change the values and see where a patient would land.`;
+  $('#batchText').textContent = `The dataset comes in two parts, here called group 1 and group 2. Take only the patients with benign tumours and ask a model which group each one is in. A fair test should fail, since the diagnosis is the same. Blood chemistry gets it right with an AUC of ${f3(d.batch.chemistry.auc)}. The neutrophil value is missing for ${d.neu_missing.n} patients, and ${d.neu_missing.benign} of them are benign, so for the all-tests model an empty neutrophil cell almost means "benign".`;
   $('#crossText').textContent = `Training on one group and testing on the other removes that shortcut. The all-tests model then scores ${f3(a.g1_to_g2.auc)} and ${f3(a.g2_to_g1.auc)}, against ${f3(s.g1_to_g2.auc)} and ${f3(s.g2_to_g1.auc)} for four inputs. The four-input model is no better than ROMA either: the difference in cross-validation is ${sg(g.delta)} (95% interval ${sg(g.ci[0])} to ${sg(g.ci[1])}).`;
   swarm(); charts();
   set({age: 52, meno: 1, ca: 120, he: 95});

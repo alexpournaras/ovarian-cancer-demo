@@ -31,10 +31,10 @@ C-index (0.5 = chance, 1 = perfect ranking), with a paired bootstrap in the same
 
 | Evaluation | Clinical only | All five layers | Gain (95% CI) |
 |---|---|---|---|
-| Hospitals mixed (5-fold CV, 10 repeats) | 0.604 | 0.639 | +0.035 (0.006 to 0.068) |
-| Unseen hospitals (leave one out) | 0.603 | 0.615 | +0.012 (−0.019 to 0.045) |
+| Sites mixed (5-fold CV, 10 repeats) | 0.604 | 0.639 | +0.035 (0.006 to 0.068) |
+| Unseen sites (leave one out) | 0.603 | 0.615 | +0.012 (−0.019 to 0.045) |
 
-Molecular data helps modestly when hospitals are mixed. In hospitals the model has not seen, the gain is not distinguishable from zero.
+Molecular data helps modestly when contributing sites are mixed. At sites the model has not seen, the 95% interval includes zero.
 
 ## Data
 
@@ -55,12 +55,13 @@ Molecular data helps modestly when hospitals are mixed. In hospitals the model h
 1. Fit one ridge-penalised Cox model per layer. The penalty is chosen by inner cross-validation.
 2. Add the log-hazards of whichever layers a patient has. A missing layer contributes nothing.
 3. Learn gene selection, imputation, scaling, PCA and penalties on training patients only.
-4. Repeat with each hospital held out. Hospitals with fewer than 20 patients form one group.
+4. Repeat with each contributing site held out. Sites with fewer than 20 patients form one group. Most sites are hospitals; the Gynecologic Oncology Group is a multi-centre research group.
 
 ## Limits
 
 - It models survival after diagnosis, not early detection or the risk of developing cancer.
 - FIGO stage and residual disease are missing from this release of the data.
+- Missing data is uneven across sites: of the 91 patients with no recorded age, 64 are from Memorial Sloan Kettering and 12 from MD Anderson (all of its patients).
 - Patients with no mutation call of any kind are treated as not measured.
 - Bootstrap intervals resample patients but do not refit the models, so they are somewhat too narrow.
 - There is no validation on an independent cohort.

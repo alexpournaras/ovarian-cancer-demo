@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Five layers of ovarian cancer data</title>
-<meta name="description" content="Interactive demo: survival modelling on five kinds of data from 569 ovarian cancer patients, with missing layers handled and tested on unseen hospitals.">
+<meta name="description" content="Interactive demo: survival modelling on five kinds of data from 569 ovarian cancer patients, with missing layers handled and tested on unseen sites.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%230b6b64' d='M2 2h2v12H2zM7 5h2v9H7zM12 8h2v6h-2z'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -48,7 +48,7 @@
   </section>
 
   <section class="wide finding">
-    <h2>The molecular gain shrinks in a hospital the model has never seen</h2>
+    <h2>The molecular gain shrinks at sites the model has never seen</h2>
     <p id="gainText"></p>
     <div id="gain" class="plot"></div>
   </section>
@@ -67,7 +67,7 @@
         <li>Each layer got its own ridge-penalised Cox survival model. RNA and protein were first reduced to 20 principal components.</li>
         <li>The layers' log-hazards were added up. A missing layer adds nothing, so nobody is dropped for an incomplete record.</li>
         <li>Every prediction shown comes from models that never saw that patient: five-fold cross-validation, repeated ten times. Gene selection, scaling and penalties were learned inside each training set.</li>
-        <li>The whole procedure was repeated while holding out one hospital at a time. Hospitals with fewer than 20 patients were held out together.</li>
+        <li>The whole procedure was repeated while holding out one contributing site at a time. Sites with fewer than 20 patients were held out together. Most sites are hospitals, but one is a research group that pools several.</li>
       </ol>
     </div>
     <div>
@@ -76,6 +76,7 @@
         <li>It is a research demo, not a medical device, and must not guide anyone's care.</li>
         <li>It predicts survival after diagnosis. It does not detect cancer or estimate the risk of getting it.</li>
         <li>FIGO stage and residual disease after surgery, two strong predictors, are not in this version of the dataset.</li>
+        <li>Missing data is uneven across sites. Of the 91 patients with no recorded age, 64 come from Memorial Sloan Kettering and 12 from MD Anderson, which is all of its patients. The comparison above uses only the 478 patients with clinical data.</li>
         <li>Most patients are of European ancestry, and treatment predates PARP inhibitors, so results may not transfer to patients today.</li>
         <li>With 31 possible layer combinations, some will look good by luck. The comparison fixed in advance was all five against clinical alone.</li>
       </ul>
