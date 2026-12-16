@@ -8,9 +8,9 @@ import pandas as pd
 RAW = Path(__file__).resolve().parents[1] / "data" / "raw" / "tcga_ov"
 STUDY = "ov_tcga_pan_can_atlas_2018"
 HUB = f"https://media.githubusercontent.com/media/cBioPortal/datahub/master/public/{STUDY}/"
-FILES = {f: HUB + f for f in ["data_mutations.txt", "data_cna.txt", "data_mrna_seq_v2_rsem.txt", "data_rppa.txt"]}
-# These two are served from other endpoints (not stored in Git LFS / LFS copy unavailable).
-FILES["data_clinical_sample.txt"] = HUB.replace("media.githubusercontent.com/media", "raw.githubusercontent.com") + "data_clinical_sample.txt"
+FILES = {f: HUB + f for f in ["data_mutations.txt", "data_cna.txt", "data_mrna_seq_v2_rsem.txt", "data_rppa.txt",
+                           "data_clinical_sample.txt"]}
+# The Git LFS copy of the patient file is unavailable, so it comes from the cBioPortal API.
 FILES["clinical_patient.json"] = (f"https://www.cbioportal.org/api/studies/{STUDY}/clinical-data"
                                   "?clinicalDataType=PATIENT&projection=SUMMARY&pageSize=1000000")
 LAYERS = ["clinical", "mutation", "cna", "rna", "protein"]
