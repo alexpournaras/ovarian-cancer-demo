@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five layers of ovarian cancer data</title>
+<meta name="description" content="Interactive demo: survival modelling on five kinds of data from 569 ovarian cancer patients, with missing layers handled and tested on unseen hospitals.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%230b6b64' d='M2 2h2v12H2zM7 5h2v9H7zM12 8h2v6h-2z'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>What does each kind of patient data add to an ovarian cancer prognosis?</h1>
+    <p class="lede">These are 569 people with serous ovarian cancer. Each thin column is one of them. Colour shows how a data layer moved their predicted risk, and a gap means it was never measured. Switch layers on and off to re-rank everyone.</p>
+  </header>
+
+  <section id="instrument" aria-label="Patient strip">
+    <div class="strip">
+      <div id="rows"></div>
+      <div class="scroll"><canvas id="cv" role="img" aria-label="569 patients ordered from lowest to highest predicted risk, with one row per data layer"></canvas>
+        <input id="pick" type="range" min="0" value="0" aria-label="Select a patient by risk rank"></div>
+    </div>
+    <div class="legend">
+      <span class="scale"><span>Lowers risk</span><i id="ramp"></i><span>Raises risk</span></span>
+      <span><i class="sw gap"></i>Not measured</span>
+      <span><i class="sw died"></i>Died within 5 years</span>
+      <span><i class="sw alive"></i>Survived past 5 years</span>
+      <span><i class="sw cens"></i>Follow-up ended before 5 years</span>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div id="patient" aria-live="polite"></div>
+    <figure>
+      <h2>Survival of the two halves</h2>
+      <p id="kmText" class="cap"></p>
+      <div id="km" class="plot"></div>
+    </figure>
+  </section>
+
+  <section class="wide">
+    <h2>How well the ranking works</h2>
+    <p class="cap">The C-index is the share of comparable patient pairs placed in the right order. 0.5 is a coin flip and 1.0 is perfect. Lines show 95% intervals.</p>
+    <div id="ci" class="plot"></div>
+    <p id="ciNote" class="cap"></p>
+  </section>
+
+  <section class="wide finding">
+    <h2>The molecular gain shrinks in a hospital the model has never seen</h2>
+    <p id="gainText"></p>
+    <div id="gain" class="plot"></div>
+  </section>
+
+  <section class="wide">
+    <h2>What the models picked up</h2>
+    <p class="cap">Change in the hazard of death for one standard deviation more of each feature, from a final fit on all patients. These are associations, not causes. Strong shrinkage keeps every effect small. The RNA model uses 20 summary components, so it has no short gene list to show.</p>
+    <div id="learned"></div>
+  </section>
+
+  <section class="notes">
+    <div>
+      <h2>How it was done</h2>
+      <ol>
+        <li>Five tables were built from one public study, matched by patient: clinical, mutations, copy number, RNA and protein.</li>
+        <li>Each layer got its own ridge-penalised Cox survival model. RNA and protein were first reduced to 20 principal components.</li>
+        <li>The layers' log-hazards were added up. A missing layer adds nothing, so nobody is dropped for an incomplete record.</li>
+        <li>Every prediction shown comes from models that never saw that patient: five-fold cross-validation, repeated ten times. Gene selection, scaling and penalties were learned inside each training set.</li>
+        <li>The whole procedure was repeated while holding out one hospital at a time. Hospitals with fewer than 20 patients were held out together.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>What this cannot tell you</h2>
+      <ul>
+        <li>It is a research demo, not a medical device, and must not guide anyone's care.</li>
+        <li>It predicts survival after diagnosis. It does not detect cancer or estimate the risk of getting it.</li>
+        <li>FIGO stage and residual disease after surgery, two strong predictors, are not in this version of the dataset.</li>
+        <li>Most patients are of European ancestry, and treatment predates PARP inhibitors, so results may not transfer to patients today.</li>
+        <li>With 31 possible layer combinations, some will look good by luck. The comparison fixed in advance was all five against clinical alone.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Data: TCGA ovarian cancer, PanCancer Atlas 2018, through <a href="https://www.cbioportal.org/study/summary?id=ov_tcga_pan_can_atlas_2018">cBioPortal</a>. Patient codes are the public TCGA identifiers.</p>
+    <p><a href="https://github.com/alexpournaras/ovarian-data-layers">Code and method on GitHub</a>. Independent portfolio project, not affiliated with any hospital, institute or research consortium.</p>
+  </footer>
+</main>
+<div id="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
