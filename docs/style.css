@@ -1,6 +1,5 @@
 @font-face{font-family:Commissioner;src:url(fonts/commissioner-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:light dark;--bg:#fff;--ink:#12302d;--soft:#4f6865;--line:#d5e0de;--wash:#eef4f3;--teal:#0b6b64;--low:#257de0;--high:#f47230;--mid:#e4e9e8;--died:#12302d;--alive:#8fc4bd}
-@media(prefers-color-scheme:dark){:root{--bg:#10211f;--ink:#e6f0ee;--soft:#9db5b1;--line:#2b4340;--wash:#182e2b;--teal:#5cc4b8;--low:#338ced;--high:#e76624;--mid:#344946;--died:#e6f0ee;--alive:#2f7a71}}
+:root{color-scheme:dark;--bg:#292929;--ink:#ececec;--soft:#b0b0b0;--line:#454545;--wash:#343434;--teal:#5cc4b8;--low:#338ced;--high:#e76624;--mid:#505050;--died:#ececec;--alive:#2f8a7f}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.55 Commissioner,system-ui,sans-serif}
 main{max-width:1180px;margin:auto;padding:3.5rem 1.5rem 3rem}
