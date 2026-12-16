@@ -1,7 +1,7 @@
 # Ovarian cancer data demos
 
-1. **[Benign or malignant from blood tests](https://alexpournaras.github.io/ovarian-data-layers/)**: a small live model against the ROMA index, and how a data-collection effect flatters a bigger one.
-2. **[Prognosis from five data layers](https://alexpournaras.github.io/ovarian-data-layers/prognosis.html)**: survival modelling on clinical, mutation, copy number, RNA and protein data.
+1. **[Benign or malignant from blood tests](https://alexpournaras.github.io/ovarian-cancer-demo/)**: a small live model against the ROMA index, and how a data-collection effect flatters a bigger one.
+2. **[Prognosis from five data layers](https://alexpournaras.github.io/ovarian-cancer-demo/prognosis.html)**: survival modelling on clinical, mutation, copy number, RNA and protein data.
 
 > Research demos. Not a medical device, and not for use in anyone's care. Independent project, not affiliated with any hospital, institute or consortium.
 
